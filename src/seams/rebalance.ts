@@ -38,7 +38,7 @@ function applyChanges(events: Event[], changes: Change[]): Event[] {
   for (const c of changes) {
     if (c.kind === 'drop') out = out.filter((e) => e.id !== c.targetId);
     else if (c.kind === 'add' && c.after) {
-      out.push({ id: `evt_${c.id}`, title: c.title, domain: c.domain, start: c.after.start, end: c.after.end, place: c.after.place, partners: c.after.partners, flexibility: 'movable', source: 'rebalancer', taskId: c.targetId ?? undefined });
+      out.push({ id: `evt_${c.id}`, title: c.title, domain: c.domain, start: c.after.start, end: c.after.end, place: c.after.place, partners: c.after.partners, flexibility: c.id.startsWith('chg_event_') ? 'fixed' : 'movable', source: 'rebalancer', taskId: c.targetId ?? undefined });
     } else if (c.after) {
       const e = out.find((e) => e.id === c.targetId);
       if (e) Object.assign(e, c.after);

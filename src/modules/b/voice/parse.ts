@@ -4,7 +4,7 @@ import { callClaude } from '@/lib/claude';
 import { now } from '@/lib/clock';
 import type { Event, Task } from '@/lib/types';
 
-export type Intent = 'done' | 'move' | 'new_task' | 'wiped' | 'unknown';
+export type Intent = 'done' | 'move' | 'new_task' | 'wiped' | 'event' | 'unknown';
 export const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 export type DayWord = (typeof DAYS)[number] | 'today' | 'tomorrow';
 
@@ -15,6 +15,8 @@ export interface Parsed {
   day: DayWord | null;       // target day (move) or due day (new_task)
   title: string | null;      // new task title
   estMinutes: number | null;
+  startTime: string | null;  // new event, 24h HH:MM
+  endTime: string | null;
 }
 
 /** Spoken names for courses; 10-301 is CMU Intro to Machine Learning. */
@@ -80,12 +82,45 @@ function titleFrom(text: string, course: string | null): string {
   return [course, nice].filter(Boolean).join(' ');
 }
 
+const THINGS = 'game|match|practice|party|meeting|meetup|appointment|concert|show|dinner|lunch|interview|rehearsal|tournament|event|call|class|shift|session|hangout|date';
+const TIME = String.raw`(\d{1,2})(?:[:. ]([0-5]\d))?\s*(a\.?m\.?|p\.?m\.?)?`;
+
+/** Spoken times to 24h. Without am/pm, a student's "5:30" means the evening unless they say morning. */
+export function timesFrom(text: string): { start: string; end: string | null } | null {
+  const t = text.toLowerCase().replace(/\b\d{2}-\d{3}\b/g, ' ');
+  const range = t.match(new RegExp(`\\b${TIME}\\s*(?:to|-|–|until|till)\\s*${TIME}`));
+  const single = range ? null : t.match(new RegExp(`\\b(?:at|from|around)\\s+${TIME}`));
+  const m = range ?? single;
+  if (!m) return null;
+  const to24 = (h: string, min: string | undefined, ap: string | undefined) => {
+    let n = Number(h);
+    if (ap) n = (n % 12) + (ap.startsWith('p') ? 12 : 0);
+    else if (!/morning/.test(t) && n >= 1 && (n <= 8 || (n <= 11 && /night|evening|tonight/.test(t)))) n += 12;
+    return n * 60 + Number(min ?? 0);
+  };
+  const start = to24(m[1], m[2], m[3] ?? (range ? m[6] : undefined));
+  let end = range ? to24(m[4], m[5], m[6]) : null;
+  if (end != null && end <= start) end += 720;
+  const f = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+  return start < 1440 && (end == null || (end > start && end < 1440)) ? { start: f(start), end: end == null ? null : f(end) } : null;
+}
+
+function eventTitle(text: string): string {
+  const m = text.toLowerCase().match(new RegExp(`\\b(?:have|got|there's|add|schedule|put|playing|attending)\\b\\s+(?:(?:a|an|the|my|in)\\s+)*((?:[a-z']+\\s+){0,2}?(?:${THINGS}))\\b`));
+  const name = m?.[1] ?? text.toLowerCase().match(new RegExp(`\\b([a-z]+\\s+(?:${THINGS}))\\b`))?.[1] ?? 'new event';
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function keywordParse(text: string, events: Event[]): Parsed {
   const t = text.toLowerCase();
   const course = courseFrom(t);
-  const base: Parsed = { intent: 'unknown', targetId: null, courseCode: course, day: dayFrom(t), title: null, estMinutes: minutesFrom(t) };
+  const base: Parsed = { intent: 'unknown', targetId: null, courseCode: course, day: dayFrom(t), title: null, estMinutes: minutesFrom(t), startTime: null, endTime: null };
+  const times = timesFrom(t);
+  const announces = /\b(i have|i've got|i got|i'm (playing|going)|there's|add|schedule|put)\b/.test(t) && new RegExp(`\\b(${THINGS})\\b`).test(t);
   if (/\b(new|another|got (a|an))\b/.test(t) && /\bdue\b/.test(t) || /\b(add|schedule)\b.*\b(quiz|exam|homework|hw|assignment|project|lab|essay)\b/.test(t))
     return { ...base, intent: 'new_task', title: titleFrom(t, course) };
+  if (announces && !/\bdue\b/.test(t) && !/\b(done|finished|completed|move|reschedule)\b/.test(t))
+    return { ...base, intent: 'event', title: eventTitle(t), startTime: times?.start ?? null, endTime: times?.end ?? null };
   if (/\b(done|finished|finish(ed)? up|submitted|turned in|completed|wrapped up|knocked out)\b/.test(t))
     return { ...base, intent: 'done', targetId: course ? null : eventFrom(t, events)?.id ?? null };
   if (/\b(move|push|shift|reschedule|bump|swap|switch|change)\b/.test(t)) {
@@ -105,15 +140,17 @@ const TOOL: Anthropic.Tool = {
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['intent', 'target_id', 'course_code', 'day', 'title', 'est_minutes'],
+    required: ['intent', 'target_id', 'course_code', 'day', 'title', 'est_minutes', 'start_time', 'end_time'],
     properties: {
-      intent: { type: 'string', enum: ['done', 'move', 'new_task', 'wiped', 'unknown'],
-        description: 'done = finished an assignment; move = move a calendar block to another day; new_task = a new assignment/quiz with a due date; wiped = sick, exhausted or needs today off; unknown = anything else.' },
+      intent: { type: 'string', enum: ['done', 'move', 'new_task', 'wiped', 'event', 'unknown'],
+        description: 'done = finished an assignment; move = move a calendar block to another day; new_task = a new assignment/quiz with a due date; event = a new commitment at a set time (game, party, meeting) that the week should be arranged around; wiped = sick, exhausted or needs today off; unknown = anything else.' },
       target_id: { ...nullable({ type: 'string' }), description: 'Id of the event or task from the lists that the student means, or null.' },
       course_code: { ...nullable({ type: 'string' }), description: 'CMU course code like 10-301 if a course is mentioned (Intro to Machine Learning = 10-301), else null.' },
-      day: { ...nullable({ type: 'string', enum: [...DAYS, 'today', 'tomorrow'] }), description: 'Target day for move, due day for new_task, else null.' },
-      title: { ...nullable({ type: 'string' }), description: 'Short title for a new task, e.g. "15-251 quiz", else null.' },
-      est_minutes: { ...nullable({ type: 'integer' }), description: 'Estimated minutes for a new task, else null.' },
+      day: { ...nullable({ type: 'string', enum: [...DAYS, 'today', 'tomorrow'] }), description: 'Target day for move, due day for new_task, day of a new event, else null.' },
+      title: { ...nullable({ type: 'string' }), description: 'Short title for a new task or event, e.g. "15-251 quiz" or "Volleyball game", else null.' },
+      est_minutes: { ...nullable({ type: 'integer' }), description: 'Estimated minutes for a new task or event, else null.' },
+      start_time: { ...nullable({ type: 'string' }), description: 'Start of a new event as 24h HH:MM (evening unless stated otherwise), else null.' },
+      end_time: { ...nullable({ type: 'string' }), description: 'End of a new event as 24h HH:MM, else null.' },
     },
   },
 } as Anthropic.Tool;
@@ -141,10 +178,11 @@ export async function parseCommand(transcript: string, events: Event[], tasks: T
       const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
       const day = s(i.day)?.toLowerCase() as DayWord | null;
       return {
-        intent: (['done', 'move', 'new_task', 'wiped', 'unknown'].includes(i.intent as string) ? i.intent : 'unknown') as Intent,
+        intent: (['done', 'move', 'new_task', 'wiped', 'event', 'unknown'].includes(i.intent as string) ? i.intent : 'unknown') as Intent,
         targetId: s(i.target_id), courseCode: s(i.course_code)?.replace(/^(\d{2})(\d{3})$/, '$1-$2') ?? null,
         day: day && ([...DAYS, 'today', 'tomorrow'] as string[]).includes(day) ? day : null,
         title: s(i.title), estMinutes: typeof i.est_minutes === 'number' && i.est_minutes > 0 ? Math.round(i.est_minutes) : null,
+        startTime: s(i.start_time)?.match(/^([01]?\d|2[0-3]):[0-5]\d$/)?.[0] ?? null, endTime: s(i.end_time)?.match(/^([01]?\d|2[0-3]):[0-5]\d$/)?.[0] ?? null,
       };
     },
     fallback: () => null,
@@ -152,7 +190,7 @@ export async function parseCommand(transcript: string, events: Event[], tasks: T
   if (!live || !value) return { parsed: kw, live: false };
   // Fill gaps from the keyword parse when both agree on the intent.
   if (value.intent === kw.intent) {
-    for (const k of ['targetId', 'courseCode', 'day', 'title', 'estMinutes'] as const)
+    for (const k of ['targetId', 'courseCode', 'day', 'title', 'estMinutes', 'startTime', 'endTime'] as const)
       if (value[k] == null) (value as unknown as Record<string, unknown>)[k] = kw[k];
   }
   return { parsed: value, live: true };

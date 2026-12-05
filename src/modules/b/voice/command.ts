@@ -219,6 +219,56 @@ function planWiped(s: Store, p: Parsed, board: Board): Plan {
   return { changes: all, explanation: `Lightening ${day === dayStart(nowMs) ? 'today' : dayName(day)} so you can recover.`, reply };
 }
 
+/** A new commitment at a set time: put it on the calendar and move whatever movable is in its way. */
+function planEvent(s: Store, p: Parsed, board: Board): Plan {
+  const title = p.title ?? 'New event';
+  if (!p.startTime) return { changes: [], explanation: '', reply: `What time is the ${title.toLowerCase()}? Say something like 'Thursday from 5:30 to 7:30'.` };
+  const day = targetDay(p.day) ?? dayStart(now().getTime());
+  const start = day + hm(p.startTime) * MIN;
+  let end = p.endTime ? day + hm(p.endTime) * MIN : start + (p.estMinutes ?? 90) * MIN;
+  if (end <= start) end += DAY;
+  const slot = { s: start, e: end };
+  if (start < now().getTime()) return { changes: [], explanation: '', reply: 'That time has already passed, so tell me the day.' };
+  const hits = s.events.filter((e) => overlaps(slot, slotOf(e)));
+  const wall = hits.find((e) => e.flexibility === 'fixed');
+  if (wall) return { changes: [], explanation: '', reply: `${title} clashes with ${wall.title}, which is fixed, so I haven't changed anything.` };
+  const slug = `${title}_${iso(start).slice(5, 16)}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const domain: Change['domain'] = /interview|recruit|career/i.test(title) ? 'recruiting' : /game|match|practice|tournament/i.test(title) ? 'health' : 'social';
+  const changes: Change[] = [{ id: `chg_event_${slug}`, kind: 'add', domain, targetId: null, title,
+    after: { start: iso(start), end: iso(end) }, reason: 'Your new commitment, locked in so nothing gets planned over it.' }];
+  for (const e of hits) board.occ.delete(e.id);
+  board.occ.set('new_event', slot);
+  const stuck: string[] = [];
+  for (const e of [...hits].sort((a, b) => a.start.localeCompare(b.start))) {
+    const was = slotOf(e), len = was.e - was.s;
+    const before = { start: e.start, end: e.end };
+    if (/cook|dinner|meal/i.test(e.title)) {
+      const quick = 25 * MIN;
+      const short = len <= quick;
+      const sl = board.find(quick, null, { from: dayStart(was.s), prefer: [start - quick - 5 * MIN, end] });
+      if (sl && dayStart(sl.s) === dayStart(was.s)) {
+        board.occ.set(e.id, sl);
+        changes.push({ id: changeId(short ? 'move' : 'replace', e.id), kind: short ? 'move' : 'replace', domain: e.domain, targetId: e.id, title: e.title, before,
+          after: { start: iso(sl.s), end: iso(sl.e), ...(short ? {} : { title: '25-min quick meal' }) }, reason: `A 25-minute meal fits around the ${title.toLowerCase()}.` });
+        continue;
+      }
+    }
+    const task = s.tasks.find((t) => t.id === e.taskId);
+    const sl = task
+      ? board.find(len, ms(task.dueAt), { prefer: [end, start - len] })
+      : board.find(len, null, { from: dayStart(was.s) + DAY, prefer: [was.s + DAY, was.s + 2 * DAY] });
+    if (!sl) { board.occ.set(e.id, was); stuck.push(e.title); continue; }
+    board.occ.set(e.id, sl);
+    changes.push({ id: changeId('move', e.id), kind: 'move', domain: e.domain, targetId: e.id, title: e.title, before,
+      after: { start: iso(sl.s), end: iso(sl.e) },
+      reason: `Clashes with the ${title.toLowerCase()}, so it moves to ${dayName(sl.s)} ${fmt(sl.s)}${task ? ', still before it is due' : ''}.` });
+  }
+  const moved = changes.length - 1;
+  const note = stuck.length ? ` I couldn't find a new time for ${stuck.join(' and ')}.` : '';
+  return { changes, explanation: `${title} on ${dayName(start)} ${fmt(start)} to ${fmt(end)}.${note}`,
+    reply: `I added your ${title.toLowerCase()} on ${dayName(start)} at ${fmt(start)}${moved ? ` and rearranged ${moved} thing${moved === 1 ? '' : 's'} around it` : ''}, take a look and accept.${note}` };
+}
+
 export async function handleVoice(transcript: string): Promise<{ rebalanceId: string | null; reply: string }> {
   const text = (transcript ?? '').toString().slice(0, 2000).trim();
   if (!text) return { rebalanceId: null, reply: "I didn't catch that, could you say it again?" };
@@ -238,8 +288,9 @@ export async function handleVoice(transcript: string): Promise<{ rebalanceId: st
     case 'move': plan = planMove(s, parsed, text, board); break;
     case 'new_task': plan = planNew(parsed, text, board); break;
     case 'wiped': plan = planWiped(s, parsed, board); break;
+    case 'event': plan = planEvent(s, parsed, board); break;
     default:
-      return { rebalanceId: null, reply: "Sorry, I didn't get that. You can say things like 'I finished my 10-301 homework', 'move leg day to Friday', or 'I'm wiped today'." };
+      return { rebalanceId: null, reply: "Sorry, I didn't get that. You can say things like 'I finished my 10-301 homework', 'move leg day to Friday', 'I have a game Thursday 5:30 to 7:30', or 'I'm wiped today'." };
   }
 
   // Validator from the rules engine: nothing over a fixed event or past its deadline; nothing in the past.
