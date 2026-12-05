@@ -27,11 +27,11 @@ export default function Join() {
       <button
         onClick={join}
         disabled={busy}
-        className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
+        className="ml-btn ml-btn-primary"
       >
         {busy ? "Joining…" : "Join study group"}
       </button>
-      <p role="status" className="mt-3 text-sm">
+      <p role="status" className="mt-3 text-sm ml-muted">
         {message}
       </p>
     </div>

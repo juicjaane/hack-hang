@@ -31,16 +31,16 @@ export default function ResearchResults({ initial }: { initial: Match[] }) {
         <button
           onClick={rank}
           disabled={busy || !matches.length}
-          className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
+          className="ml-btn ml-btn-primary"
         >
           {busy ? "Matching…" : "Personalize matches"}
         </button>
-        <p role="status" className="text-sm opacity-70">
+        <p role="status" className="text-sm ml-muted">
           {message}
         </p>
       </div>
       {!matches.length && (
-        <div className="rounded-xl border p-8">
+        <div className="ml-card">
           No research profiles loaded yet. Use Reset demo after the research
           data has been refreshed.
         </div>
@@ -49,19 +49,19 @@ export default function ResearchResults({ initial }: { initial: Match[] }) {
         {matches.map(({ lab, reason }, i) => (
           <article
             key={lab.id}
-            className="rounded-2xl border border-teal-600/25 p-6"
+            className="ml-card ml-card-hover"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+            <p className="ml-eyebrow">
               Research match {i + 1}
             </p>
             <h2 className="mt-2 text-xl font-semibold">{lab.name}</h2>
-            <p className="mt-1 text-sm opacity-70">{lab.pi}</p>
+            <p className="mt-1 text-sm ml-muted">{lab.pi}</p>
             <p className="mt-4">{lab.summary}</p>
-            <p className="mt-3 rounded-lg bg-teal-500/10 p-4 text-sm">
+            <p className="mt-3 rounded-xl border border-(--border) bg-(--surface-raise) p-4 text-sm">
               {reason}
             </p>
             <p className="mt-4 text-sm">
-              <span className="rounded-full border px-3 py-1">
+              <span className="ml-chip">
                 Ask about undergraduate opportunities
               </span>
             </p>
@@ -74,13 +74,13 @@ export default function ResearchResults({ initial }: { initial: Match[] }) {
                     href={p.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full bg-teal-500/10 px-3 py-1 underline"
+                    className="ml-chip ml-chip-accent"
                   >
                     PhD contact: {p.name}
                   </a>
                 ))}
               {!lab.people.some((p) => p.role === "phd" && p.url) && (
-                <span className="opacity-60">
+                <span className="ml-muted">
                   No verified warm introduction available.
                 </span>
               )}
@@ -92,20 +92,20 @@ export default function ResearchResults({ initial }: { initial: Match[] }) {
                     href={p.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="underline underline-offset-4"
+                    className="ml-link"
                   >
                     {p.title}
                   </a>{" "}
-                  <span className="opacity-60">({p.year})</span>
+                  <span className="ml-mono ml-muted">({p.year})</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-xs opacity-70">
+            <p className="mt-5 text-xs ml-muted">
               <a
                 href={lab.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="ml-link"
               >
                 Faculty source
               </a>{" "}

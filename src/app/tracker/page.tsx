@@ -21,9 +21,12 @@ export default function Page() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Tracker</h1>
+        <div>
+          <p className="ml-eyebrow">Applications</p>
+          <h1 className="mt-1 text-3xl font-semibold">Tracker</h1>
+        </div>
         <form action={simulate}>
-          <button className="rounded-md border px-3 py-1.5 text-sm">Simulate OA</button>
+          <button className="ml-btn ml-btn-ghost text-sm">Simulate OA</button>
         </form>
       </div>
       <ScreenshotTracker initialApplications={applications} />

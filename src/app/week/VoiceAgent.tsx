@@ -60,17 +60,17 @@ export function VoiceAgent() {
   }, [toggle]);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 rounded border p-3">
+    <div className="ml-card mt-4 flex flex-wrap items-center gap-3">
       <button onClick={toggle} disabled={state === 'thinking'} aria-label={state === 'listening' ? 'Stop listening' : 'Start voice command'} title="Voice command (V)"
-        className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl text-white disabled:opacity-50 ${state === 'listening' ? 'animate-pulse bg-red-600' : 'bg-blue-600'}`}>
+        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl transition-transform disabled:opacity-50 ${state === 'listening' ? 'animate-pulse bg-(--danger) text-white' : 'bg-(--accent) text-(--on-accent) hover:-translate-y-0.5'}`}>
         {state === 'listening' ? '■' : '🎙'}
       </button>
       <form className="flex min-w-0 flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Press the mic (or V) and say: I finished my intro to ML assignment this morning"
-          className="min-w-0 flex-1 rounded border bg-transparent px-3 py-2 text-sm" />
-        <button disabled={state !== 'idle' || !text.trim()} className="rounded border px-3 text-sm disabled:opacity-50">Send</button>
+          className="ml-input min-w-0 flex-1" />
+        <button disabled={state !== 'idle' || !text.trim()} className="ml-btn ml-btn-ghost text-sm">Send</button>
       </form>
-      <p className="w-full text-sm" aria-live="polite">{state === 'listening' ? 'Listening… press again to finish.' : state === 'thinking' ? 'Rethinking your week…' : reply}</p>
+      <p className="w-full text-sm ml-muted" aria-live="polite">{state === 'listening' ? 'Listening… press again to finish.' : state === 'thinking' ? 'Rethinking your week…' : reply}</p>
     </div>
   );
 }

@@ -1,26 +1,217 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Margin design tokens — matching landing/styles.css exactly */
+  --background: #000000;
+  --foreground: #ffffff;
+  --surface: #0a0a0a;
+  --surface-raise: #111111;
+  --muted: #8a8a8e;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hair: rgba(255, 255, 255, 0.14);
+  --accent: #00e676;
+  --on-accent: #00140a;
+  --danger: #ff5c5c;
+  --radius-card: 28px;
+  --radius-control: 999px;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-surface: var(--surface);
+  --color-surface-raise: var(--surface-raise);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Shared "Margin" component classes — Tailwind v4 CSS-first utilities */
+@layer components {
+  .ml-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    transition: border-color 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .ml-card-hover:hover {
+    border-color: var(--border-hair);
+    transform: translateY(-2px);
+  }
+  .ml-card-accent {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .ml-card-danger {
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  }
+  .ml-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .ml-muted {
+    color: var(--muted);
+  }
+  .ml-mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .ml-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-hair);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .ml-chip-accent {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  .ml-chip-danger {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--danger);
+  }
+  .ml-bar {
+    height: 0.4rem;
+    width: 100%;
+    border-radius: var(--radius-control);
+    background: var(--border);
+    overflow: hidden;
+  }
+  .ml-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    transition: width 300ms var(--ease);
+  }
+  .ml-bar-fill-danger {
+    background: var(--danger);
+  }
+  .ml-bubble-bot {
+    background: var(--surface-raise);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+  .ml-bubble-me {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .ml-calendar {
+    --fc-page-bg-color: var(--surface);
+    --fc-neutral-bg-color: var(--surface-raise);
+    --fc-neutral-text-color: var(--muted);
+    --fc-border-color: var(--border-hair);
+    --fc-today-bg-color: color-mix(in srgb, var(--accent) 7%, transparent);
+    --fc-now-indicator-color: var(--accent);
+    --fc-small-font-size: 0.75rem;
+    color: var(--foreground);
+  }
+  .ml-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: transform 160ms var(--ease), opacity 160ms var(--ease), background 160ms var(--ease);
+    white-space: nowrap;
+  }
+  .ml-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+  .ml-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .ml-btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .ml-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border-hair);
+    color: var(--foreground);
+  }
+  .ml-input {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--border-hair);
+    background: var(--surface);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  .ml-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .ml-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ml-glow {
+    position: absolute;
+    inset: -20% -10% auto -10%;
+    height: 420px;
+    background: radial-gradient(60% 60% at 50% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
 }

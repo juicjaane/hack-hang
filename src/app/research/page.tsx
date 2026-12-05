@@ -5,17 +5,15 @@ import ResearchResults from "./results";
 export const dynamic = "force-dynamic";
 export default function Page() {
   return (
-    <section className="mx-auto max-w-5xl space-y-6">
+    <section className="mx-auto max-w-5xl space-y-8">
       <header>
-        <p className="text-sm font-medium uppercase tracking-widest text-teal-600">
-          Your next chapter
-        </p>
+        <p className="ml-eyebrow">Your next chapter</p>
         <h1 className="mt-2 text-3xl font-semibold">
           Find your research people
         </h1>
-        <p className="mt-3 max-w-2xl opacity-70">
-          Explore CMU systems research through real papers. These are research
-          matches, not confirmed openings.
+        <p className="mt-3 max-w-2xl text-sm ml-muted">
+          Real CMU systems papers, matched to what you&apos;re into. These are
+          research matches, not confirmed openings.
         </p>
       </header>
       <ResearchResults

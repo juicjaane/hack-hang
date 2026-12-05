@@ -14,32 +14,35 @@ export default async function Page() {
   const configured = googleConfigured();
   const google = await googleSession();
   return (
-    <section className="space-y-6">
-      <h1 className="text-2xl font-semibold">Connections</h1>
+    <section className="space-y-8">
+      <header>
+        <p className="ml-eyebrow">Sources</p>
+        <h1 className="mt-1 text-3xl font-semibold">Connections</h1>
+      </header>
 
-      <div className="rounded-lg border p-4">
+      <div className="ml-card">
         <h2 className="font-medium">Google Calendar</h2>
-        <p className="mb-3 text-sm text-gray-500">
+        <p className="mb-3 mt-1 text-sm ml-muted">
           Read only. Timed events for Dec 7–13 become fixed blocks; re-importing replaces the earlier import.
-          {gcal.length ? ` ${gcal.length} Google event${gcal.length === 1 ? '' : 's'} in your week.` : ''}
+          {gcal.length ? <span className="ml-mono"> {gcal.length} Google event{gcal.length === 1 ? '' : 's'} in your week.</span> : ''}
         </p>
         {!configured ? (
-          <p className="text-sm text-gray-600">Google sign-in is not set up on this server. The demo runs on Maya&apos;s data.</p>
+          <p className="text-sm ml-muted">Google sign-in is not set up on this server. The demo runs on Maya&apos;s data.</p>
         ) : google ? (
           <>
             <p className="mb-2 text-sm">Signed in{google.name ? ` as ${google.name}` : ''}.</p>
             <GcalButton />
           </>
         ) : (
-          <Link href="/login" className="inline-block rounded border px-3 py-1 text-sm">Sign in with Google</Link>
+          <Link href="/login" className="ml-btn ml-btn-ghost text-sm">Sign in with Google</Link>
         )}
       </div>
 
-      <div className="rounded-lg border p-4">
+      <div className="ml-card">
         <h2 className="font-medium">Canvas</h2>
-        <p className="mb-3 text-sm text-gray-500">
+        <p className="mb-3 mt-1 text-sm ml-muted">
           Assignments due in the next 14 days become tasks. {s.connections.canvas ? `Last import: ${s.connections.canvas}.` : 'Not imported yet.'}
-          {canvas.length ? ` ${canvas.length} Canvas task${canvas.length === 1 ? '' : 's'} in your plan.` : ''}
+          {canvas.length ? <span className="ml-mono"> {canvas.length} Canvas task{canvas.length === 1 ? '' : 's'} in your plan.</span> : ''}
         </p>
         <CanvasForm />
       </div>

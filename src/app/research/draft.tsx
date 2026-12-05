@@ -36,15 +36,15 @@ export default function Draft({ labId }: { labId: string }) {
     }
   }
   return (
-    <div className="mt-5 border-t pt-5">
+    <div className="mt-5 border-t border-(--border) pt-5">
       <button
         disabled={busy}
         onClick={generate}
-        className="rounded-lg border border-teal-600 px-4 py-2 text-sm disabled:opacity-50"
+        className="ml-btn ml-btn-ghost text-sm"
       >
         {busy ? "Drafting…" : "Draft email"}
       </button>
-      <p role="status" className="mt-2 text-xs opacity-70">
+      <p role="status" className="mt-2 text-xs ml-muted">
         {status}
       </p>
       {draft && (
@@ -54,11 +54,11 @@ export default function Draft({ labId }: { labId: string }) {
             readOnly
             value={draft}
             rows={9}
-            className="mt-3 w-full rounded-lg border bg-transparent p-3 text-sm"
+            className="ml-input mt-3"
           />
           <button
             onClick={copy}
-            className="mt-2 rounded-lg bg-teal-700 px-4 py-2 text-sm text-white"
+            className="ml-btn ml-btn-primary mt-2 text-sm"
           >
             Copy draft
           </button>

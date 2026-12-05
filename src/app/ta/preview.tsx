@@ -31,15 +31,15 @@ export default function Preview({ openingId }: { openingId: string }) {
       <button
         disabled={busy}
         onClick={run}
-        className="rounded-lg bg-teal-700 px-4 py-2 text-sm text-white disabled:opacity-50"
+        className="ml-btn ml-btn-primary text-sm"
       >
         {busy ? "Previewing…" : "Preview my week"}
       </button>
-      <p role="status" className="mt-2 text-sm">
+      <p role="status" className="mt-2 text-sm text-(--danger)">
         {error}
       </p>
       {preview && (
-        <div className="mt-3 rounded-lg border p-4">
+        <div className="mt-3 rounded-xl border border-(--border) bg-(--surface-raise) p-4">
           <h3 className="font-semibold">
             Meeting preview · calendar unchanged
           </h3>
@@ -49,11 +49,11 @@ export default function Preview({ openingId }: { openingId: string }) {
               <li key={c.id}>
                 {c.title}
                 {c.after &&
-                  ` · ${timeLabel(c.after.start)}–${timeLabel(c.after.end)}`}
+                  <span className="ml-mono ml-muted"> · {timeLabel(c.after.start)}–{timeLabel(c.after.end)}</span>}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs opacity-70">
+          <p className="mt-3 text-xs ml-muted">
             This previews meeting times only. Grading and preparation hours are
             included in the load estimate, but are not scheduled here.
           </p>

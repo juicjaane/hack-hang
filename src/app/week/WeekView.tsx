@@ -63,43 +63,45 @@ export function WeekView({ events, rebalance }: { events: Event[]; rebalance: Re
   return (
     <section>
       <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-semibold">Your week</h1>
-        <button onClick={simulate} disabled={!!busy} className="ml-auto rounded border px-3 py-1 text-sm disabled:opacity-50">Simulate OA</button>
+        <button onClick={simulate} disabled={!!busy} className="ml-btn ml-btn-ghost ml-auto text-sm">Simulate OA</button>
       </div>
-      {busy && <p className="mt-2 animate-pulse text-sm">{busy}</p>}
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {busy && <p className="mt-2 animate-pulse text-sm ml-muted">{busy}</p>}
+      {error && <p className="mt-2 text-sm text-(--danger)">{error}</p>}
       <div className="mt-4 flex flex-col gap-4 lg:flex-row">
-        <div className="min-w-0 flex-1 rounded border bg-white p-2 text-xs text-gray-900">
+        <div className="ml-card ml-calendar min-w-0 flex-1 !p-2 text-xs">
           <FullCalendar plugins={[timeGridPlugin]} initialView="timeGridWeek" initialDate="2026-12-07" firstDay={1} timeZone="UTC"
             now="2026-12-08T09:00:00" headerToolbar={false} allDaySlot={false} slotMinTime="09:00:00" slotMaxTime="26:00:00"
             height="auto" slotEventOverlap={false} dayHeaderFormat={{ weekday: 'short', month: 'numeric', day: 'numeric' }} events={calendarEvents} />
         </div>
         {rebalance && (
-          <aside className="w-full shrink-0 rounded border p-4 text-sm lg:w-96">
+          <aside className="ml-card w-full shrink-0 text-sm lg:w-96">
             <h2 className="text-lg font-semibold">{proposed ? 'Proposed changes' : 'Changes applied'}</h2>
-            <p className="mt-1">{rebalance.explanation}</p>
+            <p className="mt-1 ml-muted">{rebalance.explanation}</p>
             {proposed && (
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => accept()} disabled={!!busy} className="rounded bg-blue-600 px-3 py-1 text-white disabled:opacity-50">Accept all</button>
-                <button onClick={() => accept(picked)} disabled={!!busy || !picked.length} className="rounded border px-3 py-1 disabled:opacity-50">Accept selected ({picked.length})</button>
+                <button onClick={() => accept()} disabled={!!busy} className="ml-btn ml-btn-primary">Accept all</button>
+                <button onClick={() => accept(picked)} disabled={!!busy || !picked.length} className="ml-btn ml-btn-ghost">Accept selected ({picked.length})</button>
               </div>
             )}
             {groups.map(([domain, changes]) => (
-              <div key={domain} className="mt-3">
-                <h3 className="text-xs font-semibold uppercase" style={{ color: COLORS[domain] }}>{domain}</h3>
+              <div key={domain} className="mt-4">
+                <h3 className="ml-eyebrow flex items-center gap-1.5">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: COLORS[domain] }} />
+                  {domain}
+                </h3>
                 {changes.map((c) => (
-                  <label key={c.id} className="mt-1 flex gap-2">
-                    {proposed && <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked((p) => p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id])} />}
+                  <label key={c.id} className="mt-2 flex gap-2">
+                    {proposed && <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked((p) => p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id])} style={{ accentColor: 'var(--accent)' }} />}
                     <span>
                       <b>{c.after?.title ?? c.title}</b>
-                      <span className="block text-xs opacity-70">{c.before ? `${fmt(c.before.start)} → ` : 'New: '}{c.after ? fmt(c.after.start) : 'dropped'}{c.after?.place ? ` · ${c.after.place}` : ''}{c.after?.partners?.length ? ` · with ${c.after.partners.join(', ')}` : ''}</span>
-                      <span className="block">{c.reason}</span>
+                      <span className="ml-mono block text-xs ml-muted">{c.before ? `${fmt(c.before.start)} → ` : 'New: '}{c.after ? fmt(c.after.start) : 'dropped'}{c.after?.place ? ` · ${c.after.place}` : ''}{c.after?.partners?.length ? ` · with ${c.after.partners.join(', ')}` : ''}</span>
+                      <span className="block ml-muted">{c.reason}</span>
                     </span>
                   </label>
                 ))}
               </div>
             ))}
-            <p className="mt-3 text-xs opacity-60">Nothing changes until you accept. Planned by: {rebalance.engine}.</p>
+            <p className="mt-4 text-xs ml-muted">Nothing changes until you accept. Planned by: {rebalance.engine}.</p>
           </aside>
         )}
       </div>

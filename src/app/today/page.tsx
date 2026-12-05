@@ -5,72 +5,71 @@ import { timeOf, todayItems } from '@/modules/a/today';
 
 export const dynamic = 'force-dynamic';
 
-const TONE = {
-  ok: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-  tight: 'border-amber-300 bg-amber-50 text-amber-900',
-  over: 'border-rose-300 bg-rose-50 text-rose-900',
-} as const;
-const BAR = { ok: 'bg-emerald-500', tight: 'bg-amber-500', over: 'bg-rose-500' } as const;
+const STATUS_LABEL = { ok: 'On track', tight: 'Tight', over: 'Over capacity' } as const;
 
 export default function Page() {
   const load = loadCheck();
   const { label, events, due, upcoming } = todayItems();
   const pct = Math.min(100, Math.round((load.required / load.available) * 100));
   const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' });
+  const danger = load.status === 'over';
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-8">
       <header>
-        <p className="text-sm text-gray-500">{label}</p>
-        <h1 className="text-2xl font-semibold">Today</h1>
+        <p className="ml-eyebrow">{label}</p>
+        <h1 className="mt-1 text-3xl font-semibold">Today</h1>
       </header>
 
-      <div data-testid="load-meter" className={`rounded-lg border p-4 ${TONE[load.status]}`}>
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-medium">Weekly load</span>
-          <span className="text-lg font-semibold">{load.required} / {load.available} h · {load.status}</span>
+      <div data-testid="load-meter" className="ml-card">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="ml-eyebrow">Weekly load</span>
+          <span className={`ml-mono text-lg font-semibold ${danger ? 'text-(--danger)' : ''}`}>{load.required}/{load.available}h</span>
         </div>
-        <div className="mt-2 h-2 w-full rounded bg-white/70">
-          <div className={`h-2 rounded ${BAR[load.status]}`} style={{ width: `${pct}%` }} />
+        <div className="ml-bar mt-3">
+          <div className={`ml-bar-fill ${danger ? 'ml-bar-fill-danger' : ''}`} style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-3 text-sm">This week is full but doable. Protecting your 9–11pm deep work and keeping sleep steady will help more than squeezing in extra hours.</p>
+        <p className="mt-3">
+          <span className={danger ? 'ml-chip ml-chip-danger' : load.status === 'ok' ? 'ml-chip ml-chip-accent' : 'ml-chip'}>{STATUS_LABEL[load.status]}</span>
+        </p>
+        <p className="mt-3 text-sm ml-muted">This week is full but doable. Protecting 9–11pm deep work and steady sleep beats squeezing in extra hours.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div>
+        <div className="ml-card">
           <h2 className="font-medium">Schedule</h2>
-          {events.length === 0 ? <p className="mt-2 text-sm text-gray-500">Nothing scheduled today.</p> : (
-            <ul className="mt-2 divide-y rounded border">
+          {events.length === 0 ? <p className="mt-2 text-sm ml-muted">Nothing scheduled today.</p> : (
+            <ul className="mt-3 divide-y divide-(--border)">
               {events.map((e) => (
-                <li key={e.id} className="flex gap-3 px-3 py-2 text-sm">
-                  <span className="w-32 shrink-0 tabular-nums text-gray-500">{timeOf(e.start)}–{timeOf(e.end)}</span>
-                  <span>{e.title}{e.place ? <span className="text-gray-500"> · {e.place}</span> : null}</span>
-                  <span className="ml-auto text-xs text-gray-400">{e.domain}</span>
+                <li key={e.id} className="flex gap-3 py-2.5 text-sm">
+                  <span className="ml-mono w-32 shrink-0 ml-muted">{timeOf(e.start)}–{timeOf(e.end)}</span>
+                  <span>{e.title}{e.place ? <span className="ml-muted"> · {e.place}</span> : null}</span>
+                  <span className="ml-auto ml-chip">{e.domain}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <div>
+        <div className="ml-card">
           <h2 className="font-medium">Due today</h2>
-          {due.length === 0 ? <p className="mt-2 text-sm text-gray-500">Nothing due today.</p> : (
-            <ul className="mt-2 divide-y rounded border">
-              {due.map((t) => <li key={t.id} className="px-3 py-2 text-sm">{t.title} <span className="text-gray-500">· {timeOf(t.dueAt)}</span></li>)}
+          {due.length === 0 ? <p className="mt-2 text-sm ml-muted">Nothing due today.</p> : (
+            <ul className="mt-3 divide-y divide-(--border)">
+              {due.map((t) => <li key={t.id} className="py-2.5 text-sm">{t.title} <span className="ml-muted">· {timeOf(t.dueAt)}</span></li>)}
             </ul>
           )}
-          <h2 className="mt-4 font-medium">Coming up this week</h2>
-          {upcoming.length === 0 ? <p className="mt-2 text-sm text-gray-500">Nothing else due this week.</p> : (
-            <ul className="mt-2 divide-y rounded border">
+          <h2 className="mt-5 font-medium">Coming up this week</h2>
+          {upcoming.length === 0 ? <p className="mt-2 text-sm ml-muted">Nothing else due this week.</p> : (
+            <ul className="mt-3 divide-y divide-(--border)">
               {upcoming.map((t) => (
-                <li key={t.id} className="flex gap-3 px-3 py-2 text-sm">
-                  <span className="w-28 shrink-0 text-gray-500">{day(t.dueAt)} {timeOf(t.dueAt)}</span>
+                <li key={t.id} className="flex gap-3 py-2.5 text-sm">
+                  <span className="ml-mono w-28 shrink-0 ml-muted">{day(t.dueAt)} {timeOf(t.dueAt)}</span>
                   <span>{t.title}</span>
-                  <span className="ml-auto text-xs text-gray-400">{t.source}</span>
+                  <span className="ml-auto ml-chip">{t.source}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-sm"><Link href="/week" className="underline">Open the week</Link></p>
+          <p className="mt-4 text-sm"><Link href="/week" className="ml-link">Open the week</Link></p>
         </div>
       </div>
     </section>

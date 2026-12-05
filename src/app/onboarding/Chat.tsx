@@ -50,11 +50,11 @@ export function Chat({ first, total }: { first: string; total: number }) {
 
   const done = question === null;
   return (
-    <div className="mt-6 rounded-xl border bg-white/50 shadow-sm dark:bg-white/5">
-      <div className="flex items-center justify-between border-b px-4 py-2 text-xs text-gray-500">
-        <span>Question {Math.min(turns.length + (done ? 0 : 1), total)} of {total}</span>
+    <div className="ml-card mt-6 !p-0 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-(--border) px-4 py-2.5 text-xs ml-muted">
+        <span className="ml-mono">Question {Math.min(turns.length + (done ? 0 : 1), total)} of {total}</span>
         {live !== null && (
-          <span className={`rounded-full px-2 py-0.5 ${live ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+          <span className={live ? 'ml-chip ml-chip-accent' : 'ml-chip'}>
             {live ? 'Live AI' : 'Offline parsing'}
           </span>
         )}
@@ -62,28 +62,28 @@ export function Chat({ first, total }: { first: string; total: number }) {
       <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto p-4">
         {msgs.map((m, i) => (
           <div key={i} className={`flex flex-col ${m.role === 'me' ? 'items-end' : 'items-start'}`}>
-            <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.role === 'me' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100'}`}>{m.text}</div>
+            <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.role === 'me' ? 'ml-bubble-me' : 'ml-bubble-bot'}`}>{m.text}</div>
             {!!m.facts?.length && (
               <div className="mt-1 flex flex-wrap gap-1">
-                {m.facts.map((f) => <span key={f.key} className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">Saved: {f.label}</span>)}
+                {m.facts.map((f) => <span key={f.key} className="ml-chip ml-chip-accent">Saved: {f.label}</span>)}
               </div>
             )}
           </div>
         ))}
-        {busy && <div className="text-sm text-gray-500">Thinking…</div>}
+        {busy && <div className="text-sm ml-muted">Thinking…</div>}
         <div ref={end} />
       </div>
-      {error && <p className="px-4 text-sm text-red-600">{error}</p>}
+      {error && <p className="px-4 pb-2 text-sm text-(--danger)">{error}</p>}
       {done ? (
-        <div className="flex items-center justify-between border-t p-4">
+        <div className="flex items-center justify-between border-t border-(--border) p-4">
           <span className="text-sm">All set. Here is how I see you.</span>
-          <Link href="/profile" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">See your profile →</Link>
+          <Link href="/profile" className="ml-btn ml-btn-primary text-sm">See your profile →</Link>
         </div>
       ) : (
-        <form onSubmit={send} className="flex gap-2 border-t p-4">
+        <form onSubmit={send} className="flex gap-2 border-t border-(--border) p-4">
           <input value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} autoFocus
-            placeholder="Type your answer…" className="flex-1 rounded-lg border px-3 py-2 text-sm" />
-          <button disabled={busy || !input.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Send</button>
+            placeholder="Type your answer…" className="ml-input flex-1" />
+          <button disabled={busy || !input.trim()} className="ml-btn ml-btn-primary text-sm">Send</button>
         </form>
       )}
     </div>
