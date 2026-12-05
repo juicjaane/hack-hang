@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 
-const LINKS = [['/today', 'Today'], ['/week', 'Week'], ['/tracker', 'Tracker'], ['/research', 'Research'], ['/ta', 'TA'], ['/community', 'Community'], ['/profile', 'Profile'], ['/connections', 'Connections']];
+const LINKS = [['/today', 'Today'], ['/week', 'Week'], ['/tracker', 'Tracker'], ['/research', 'Research'], ['/ta', 'TA'], ['/community', 'Community'], ['/profile', 'Profile'], ['/connections', 'Connections'], ['/login', 'Sign in']];
 
 export function Nav() {
   const reset = async (mode: 'full' | 'pre_onboarding') => {

@@ -44,6 +44,7 @@ export async function importCanvas(url: string): Promise<{ ok: true; count: numb
   let body: string;
   try {
     const u = new URL(url.trim().replace(/^webcal:/i, 'https:'));
+    if (u.protocol !== 'https:') return { ok: false, error: 'Use an https calendar feed URL.' };
     const res = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
     if (!res.ok) return { ok: false, error: `Feed returned ${res.status}.` };
     body = await res.text();

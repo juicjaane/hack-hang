@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   return (
     <>
       <VoiceAgent />
-      <div className="mt-4"><WeekView key={r ? `${r.id}-${r.status}` : 'week'} events={s.events} rebalance={r} /></div>
+      <div className="mt-4"><WeekView key={r ? `${r.id}-${r.status}-${r.changes.length}` : 'week'} events={s.events} rebalance={r} /></div>
     </>
   );
 }

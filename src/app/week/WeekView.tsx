@@ -25,7 +25,7 @@ export function WeekView({ events, rebalance }: { events: Event[]; rebalance: Re
     setBusy(label); setError('');
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `Request failed (${res.status})`);
       return await res.json();
     } catch (err) {
       setError((err as Error).message);

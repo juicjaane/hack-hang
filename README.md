@@ -4,9 +4,16 @@
 ```
 npm install
 cp .env.example .env.local   # fill in the keys; never commit them
-npm run dev                  # http://localhost:3000
+npm run dev                  # http://localhost:3000 (this computer only)
 ```
 Without keys the app still runs on seeded demo data.
+
+## Demo walk-through
+1. "Reset to onboarding", answer the 4 questions, check `/profile`.
+2. `/tracker`: "Download demo screenshot", then drop it in. Review the changes and "Accept all".
+3. `/week`: press the mic (or V) and say "push leg day to Friday".
+4. `/research`: "Draft email". `/ta`: preview a role. `/community`: join the study group.
+5. `/today`: weekly load.
 
 ## Build with agents
 | Computer | Branch | In Claude Code, type |
