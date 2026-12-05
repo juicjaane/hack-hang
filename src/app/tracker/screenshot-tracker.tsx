@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Application } from '@/lib/types';
-import type { ScreenshotUpdate } from '@/modules/a/screenshot';
+import type { Draft } from '@/modules/a/ocr';
+import type { ScreenshotResult, ScreenshotUpdate } from '@/modules/a/screenshot';
 
 const COLUMNS: { stage: Application['stage']; label: string }[] = [
   { stage: 'saved', label: 'Saved' },
@@ -46,9 +47,32 @@ export function ScreenshotTracker({ initialApplications }: { initialApplications
     return () => window.clearTimeout(timer);
   }, [router, status]);
 
+  const [draft, setDraft] = useState<Draft | null>(null);
+
+  async function confirm(form: FormData) {
+    const due = String(form.get('deadline') ?? '');
+    setStatus({ kind: 'extracting' });
+    try {
+      const response = await fetch('/api/a/screenshot', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ company: form.get('company'), role: form.get('role'), stage: form.get('stage'), deadline: due ? `${due}:00-05:00` : null }),
+      });
+      const result = await response.json();
+      if (!response.ok) { setStatus({ kind: 'error', message: result.error ?? 'Could not add it.' }); return; }
+      const { application, rebalanceId, rebalanceHref } = result as ScreenshotResult;
+      setApplications((previous) => [...previous.filter((entry) => entry.id !== application.id), application]);
+      setDraft(null);
+      setStatus(rebalanceId && rebalanceHref ? { kind: 'ready', href: rebalanceHref } : { kind: 'complete', href: rebalanceHref });
+    } catch {
+      setStatus({ kind: 'error', message: 'Could not add it. Try again.' });
+    }
+  }
+
   async function upload(file: File) {
     if (busy || status.kind === 'ready') return;
     setStatus({ kind: 'extracting' });
+    setDraft(null);
     try {
       const form = new FormData();
       form.set('file', file);
@@ -58,7 +82,8 @@ export function ScreenshotTracker({ initialApplications }: { initialApplications
         headers: { Accept: 'application/x-ndjson' },
       });
       if (!response.ok) {
-        const { error } = await response.json();
+        const { error, draft: guess } = await response.json();
+        if (guess) setDraft(guess);
         setStatus({ kind: 'error', message: error ?? 'Upload failed. Try again.' });
         return;
       }
@@ -104,7 +129,7 @@ export function ScreenshotTracker({ initialApplications }: { initialApplications
         }}
       >
         <h2 className="font-semibold">Add an online assessment</h2>
-        <p className="mt-1 text-sm opacity-75">Drop a screenshot of the invitation or choose an image.</p>
+        <p className="mt-1 text-sm opacity-75">Drop a screenshot of any job post, confirmation or invitation, or add it by hand.</p>
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
           <label className="inline-flex">
             <input
@@ -122,6 +147,7 @@ export function ScreenshotTracker({ initialApplications }: { initialApplications
               Choose screenshot
             </span>
           </label>
+          <button type="button" className="underline underline-offset-4" onClick={() => { setStatus({ kind: 'idle' }); setDraft({ company: '', role: '', stage: 'applied', deadline: null }); }}>Add manually</button>
           <a className="underline underline-offset-4" href="/demo/jane-street-oa.png" download>Download demo screenshot</a>
         </div>
         {status.kind !== 'idle' && (
@@ -131,10 +157,19 @@ export function ScreenshotTracker({ initialApplications }: { initialApplications
             {status.kind === 'rebalancing' && `${status.company} added to OA. Rebalancing your week…`}
             {status.kind === 'ready' && <Link className="underline" href={status.href}>Opening your proposed rebalance…</Link>}
             {status.kind === 'complete' && (status.href
-              ? <Link className="underline" href={status.href}>Open the latest proposed rebalance</Link>
-              : 'No proposed rebalance. Use Reset demo to try again.')}
+              ? <Link className="underline" href={status.href}>Added. Open the latest proposed rebalance</Link>
+              : 'Added to your tracker. Nothing in your week needed to change.')}
             {status.kind === 'error' && status.message}
           </div>
+        )}
+        {draft && (
+          <form key={JSON.stringify(draft)} action={confirm} className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+            <label>Company<input name="company" required defaultValue={draft.company} className="mt-1 block w-full rounded border bg-transparent px-2 py-1.5" /></label>
+            <label>Role<input name="role" required defaultValue={draft.role} className="mt-1 block w-full rounded border bg-transparent px-2 py-1.5" /></label>
+            <label>Stage<select name="stage" defaultValue={draft.stage} className="mt-1 block w-full rounded border bg-background px-2 py-1.5">{COLUMNS.map((c) => <option key={c.stage} value={c.stage}>{c.label}</option>)}</select></label>
+            <label>Deadline (Eastern, optional)<input name="deadline" type="datetime-local" defaultValue={draft.deadline?.slice(0, 16) ?? ''} className="mt-1 block w-full rounded border bg-transparent px-2 py-1.5" /></label>
+            <button disabled={busy} className="self-end rounded-md bg-sky-700 px-3 py-2 font-medium text-white disabled:opacity-60">Add to tracker</button>
+          </form>
         )}
       </div>
 

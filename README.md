@@ -15,14 +15,17 @@ Without keys the app still runs on seeded demo data.
 4. `/research`: "Draft email". `/ta`: preview a role. `/community`: join the study group.
 5. `/today`: weekly load.
 
-## Build with agents
-| Computer | Branch | In Claude Code, type |
-|---|---|---|
-| 1 | `agent-a/platform-profile` | `/agent-a` |
-| 2 | `agent-b/engine` | `/agent-b` |
-| 3 | `agent-c/opportunities-community` | `/agent-c` |
+## Working on it
+All current code is on `main`. Start your own branch from it and open a pull request:
+```
+git clone https://github.com/juicjaane/hack-hang.git
+cd hack-hang && npm install && npm run dev
+git checkout -b <your-branch>
+```
+Before pushing: `npm run typecheck && npm run build`.
 
-Start with `git fetch && git checkout <branch>`. Plan: `docs/plan/`. Prompts: `docs/agents/`.
+No keys are needed for UI work. Without `ANTHROPIC_API_KEY`, screenshots are read on your computer, and chat, voice, planning and drafts use built-in rules.
+The `agent-*` branches and `docs/agents/` are the history of the first build.
 
 ## Google sign-in setup (once)
 1. console.cloud.google.com: create a project and enable the Google Calendar API.

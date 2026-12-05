@@ -1,4 +1,6 @@
+import { parseJobText, readText, type Draft } from '@/modules/a/ocr';
 import {
+  extraction,
   extractScreenshot,
   isScreenshotImage,
   saveScreenshotApplication,
@@ -9,6 +11,14 @@ import {
 const STREAM_TYPE = 'application/x-ndjson';
 
 export async function POST(request: Request) {
+  // The student's confirmed (or hand-typed) details.
+  if (request.headers.get('content-type')?.startsWith('application/json')) {
+    const body = await request.json().catch(() => null);
+    const parsed = extraction.safeParse({ ...body, deadline: body?.deadline || undefined });
+    if (!parsed.success) return Response.json({ error: 'Add a company and a role.' }, { status: 400 });
+    return Response.json(await scheduleScreenshot(saveScreenshotApplication(parsed.data)));
+  }
+
   const formData = await request.formData().catch(() => null);
   const file = formData?.get('file');
   if (!(file instanceof File) || file.size === 0 || !isScreenshotImage(file.type)) {
@@ -16,7 +26,15 @@ export async function POST(request: Request) {
   }
 
   const screenshot = await extractScreenshot(file, file.type);
-  if (!screenshot) return Response.json({ error: 'Add manually' }, { status: 422 });
+  if (!screenshot) {
+    let draft: Draft = { company: '', role: '', stage: 'applied', deadline: null };
+    try {
+      draft = parseJobText(await readText(Buffer.from(await file.arrayBuffer())));
+    } catch (error) {
+      console.error('Could not read the screenshot:', (error as Error).message);
+    }
+    return Response.json({ error: 'Check the details, then add it.', draft }, { status: 422 });
+  }
 
   const application = saveScreenshotApplication(screenshot);
   if (request.headers.get('accept') !== STREAM_TYPE) {

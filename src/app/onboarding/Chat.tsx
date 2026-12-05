@@ -15,7 +15,8 @@ export function Chat({ first, total }: { first: string; total: number }) {
   const [live, setLive] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth' }), [msgs, busy]);
+  // Block body: newer browsers return a Promise from scrollIntoView, which an effect must not return.
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, busy]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
