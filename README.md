@@ -33,6 +33,13 @@ The `agent-*` branches and `docs/agents/` are the history of the first build.
 3. Credentials: OAuth client ID, Web application, redirect URI `http://localhost:3000/api/auth/callback/google`.
 4. Put the ID, secret and `AUTH_SECRET` (`openssl rand -base64 32`) in `.env.local`.
 
+## Voice command speech-to-text
+By default, voice commands on the Week page use your browser's built-in speech recognition
+(Chrome or Safari; free, no setup). Set `GEMINI_API_KEY` in `.env.local` to use Google Gemini
+for transcription instead — if it's unset, or the Gemini call fails for any reason, the app
+automatically falls back to the browser engine, so the feature keeps working either way.
+Get a key at https://aistudio.google.com/apikey.
+
 ## Deploy on Railway
 Automated (one browser login): `bash scripts/deploy-railway.sh`. Manual steps:
 
