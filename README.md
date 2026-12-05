@@ -34,6 +34,8 @@ The `agent-*` branches and `docs/agents/` are the history of the first build.
 4. Put the ID, secret and `AUTH_SECRET` (`openssl rand -base64 32`) in `.env.local`.
 
 ## Deploy on Railway
+Automated (one browser login): `bash scripts/deploy-railway.sh`. Manual steps:
+
 1. railway.com: New Project, "Deploy from GitHub repo", pick this repo, branch `main`.
 2. Service, Variables: `APP_PASSWORD` (required; any username works at the prompt). Optional: `ANTHROPIC_API_KEY`.
 3. Add a Volume mounted at `/app/data` so data survives redeploys.

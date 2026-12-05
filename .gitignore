@@ -54,3 +54,6 @@ coverage/
 *.tsbuildinfo
 /data/
 !.env.example
+.railway/
+.railway-password
+.railway-setup-done
