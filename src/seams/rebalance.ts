@@ -1,7 +1,9 @@
-// Owner: B. Stub: replace the bodies, keep the signatures.
-import { DEMO_REBALANCE } from '@/fixtures/maya';
+// Owner: B. Rules engine (B3) with an Opus review pass (B4).
+import { planWithClaude } from '@/modules/b/engine/planner';
+import { rulesDraft } from '@/modules/b/engine/rules';
 import { readStore, writeStore } from '@/lib/store';
 import type { Event, Rebalance } from '@/lib/types';
+import { getProfile } from './profile';
 
 export async function triggerRebalance(t: { kind: 'new_task'|'what_if'; taskIds?: string[]; addEvents?: Event[] },
   o?: { dryRun?: boolean }): Promise<Rebalance> {
@@ -12,15 +14,20 @@ export async function triggerRebalance(t: { kind: 'new_task'|'what_if'; taskIds?
       .filter((f) => new Date(a.start) < new Date(f.end) && new Date(f.start) < new Date(a.end))
       .map((f) => `${a.title} conflicts with ${f.title}`));
     return {
-      id: 'rb_preview', trigger: t.kind, status: 'preview', engine: 'stub',
+      id: 'rb_preview', trigger: t.kind, status: 'preview', engine: 'rules',
       changes: added.map((a) => ({ id: `chg_add_${a.id}`, kind: 'add', domain: a.domain, targetId: a.id, title: a.title, after: { start: a.start, end: a.end, place: a.place }, reason: 'Preview only.' })),
       explanation: clashes.length ? clashes.join('; ') : 'Fits with no conflicts.',
     };
   }
+  const s = readStore();
+  const newTasks = s.tasks.filter((x) => t.taskIds?.includes(x.id));
+  const draft = rulesDraft(newTasks, s.events, s.tasks, getProfile());
+  // Opus reviews the draft only for real (persisted) runs; dry runs stay deterministic.
+  const plan = o?.dryRun || !draft.changes.length ? { ...draft, live: false }
+    : await planWithClaude({ draft: draft.changes, explanation: draft.explanation, newTasks, events: s.events, tasks: s.tasks, profile: getProfile() });
   const rebalance: Rebalance = {
-    id: `rb_${readStore().rebalances.length + 1}`, trigger: t.kind, status: 'proposed', engine: 'stub',
-    changes: structuredClone(DEMO_REBALANCE),
-    explanation: 'Your lab and a Jane Street OA both land Thursday, so the day was rebuilt.',
+    id: `rb_${readStore().rebalances.length + 1}`, trigger: t.kind, status: 'proposed', engine: plan.live ? 'claude' : 'rules',
+    changes: plan.changes, explanation: plan.explanation,
   };
   if (!o?.dryRun) writeStore((s) => { s.rebalances.push(rebalance); });
   return rebalance;
