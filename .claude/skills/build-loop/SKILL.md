@@ -21,7 +21,7 @@ Record the starting commit. Keep notes in docs/loop/<ID>.md.
 4. CRITIC: write the diff with `git add -A && git diff --cached <start> > .loop/<ID>.patch` (.loop/ is git-ignored), then run the `critic` subagent with the plan, the tester report and that path.
    - REJECT-BUILD -> next round at step 2.
    - REJECT-PLAN -> next round at step 1.
-5. ACCEPT: update the status file, commit `<type>(<ID>): <summary>`, push your branch.
+5. ACCEPT: update the status file, commit `[<ID>] summary`, push your branch.
 
 Each trip back to step 1 or 2 is a round. After 2 failed rounds on one item: mark it BLOCKED in the status file with the failing evidence, commit work in progress to a side branch `wip/<ID>`, return your branch to the last accepted commit, and ask the human. While waiting, continue with the next item only if it does not depend on the blocked one.
 
@@ -29,7 +29,8 @@ Never lower a criterion, skip a check or mark something done to get past the loo
 
 ## Sync and integration
 - After each accepted item: git fetch, merge origin/integration into your branch, rerun typecheck and build, push.
-- At each integration gate in docs/plan/SCHEDULE.md, follow its merge order. Only merge into `integration` with typecheck and build green and the demo path clicking through. Never force-push; never merge to main without a human saying so.
+- Only the human Integrator merges into `integration` (order and gates in docs/plan/SCHEDULE.md). At each gate, push your last green commit. Never force-push; never merge into integration or main yourself.
+- Your branch prompt wins where it differs from this skill or docs/plan/.
 - A merge conflict in a file you do not own means someone broke ownership: stop and report it.
 - Contract change needed: follow the request procedure in SCHEDULE.md. Do not edit the contract yourself.
 
