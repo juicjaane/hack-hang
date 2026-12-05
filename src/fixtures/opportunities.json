@@ -1,0 +1,143 @@
+[
+  {
+    "id": "andersen",
+    "pi": "David G. Andersen",
+    "name": "Andersen · networked systems",
+    "url": "https://www.cs.cmu.edu/~dga/",
+    "summary": "Research in memory-efficient computing and robust distributed systems.",
+    "levels": [],
+    "people": [
+      {
+        "name": "David G. Andersen",
+        "role": "faculty",
+        "url": "https://www.cs.cmu.edu/~dga/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Strassen-Winograd Matrix Multiplies and Apple Silicon: Two Fast Things That Go Fast Together",
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2612.03052"
+      },
+      {
+        "title": "Anarchy in the Database: A Survey and Evaluation of Database Management System Extensibility",
+        "year": 2025,
+        "url": "https://doi.org/10.14778/3725688.3725719"
+      },
+      {
+        "title": "A First Look at Starlink's Impact on Internet Equity",
+        "year": 2025,
+        "url": "https://doi.org/10.2139/ssrn.5376300"
+      }
+    ],
+    "sourceUrl": "https://www.cs.cmu.edu/~dga/",
+    "fetchedAt": "2026-12-05T18:31:03.560Z"
+  },
+  {
+    "id": "amvrosiadis",
+    "pi": "George Amvrosiadis",
+    "name": "Amvrosiadis · storage systems",
+    "url": "https://www.cs.cmu.edu/~gamvrosi/",
+    "summary": "Research in distributed and cloud storage, new storage technologies, and high performance computing.",
+    "levels": [],
+    "people": [
+      {
+        "name": "George Amvrosiadis",
+        "role": "faculty",
+        "url": "https://www.cs.cmu.edu/~gamvrosi/"
+      },
+      {
+        "name": "Sherman Lim",
+        "role": "phd",
+        "url": "https://www.shermanjlim.com/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "FairyWREN: A Sustainable Cache for Emerging Write-Read-Erase Flash Interfaces",
+        "year": 2025,
+        "url": "https://www.cs.cmu.edu/~beckmann/publications/papers/2025.tos.fairywren.pdf"
+      },
+      {
+        "title": "Moirai: Optimizing Placement of Data and Compute in Hybrid Clouds",
+        "year": 2025,
+        "url": "https://doi.org/10.1145/3731569.3764802"
+      },
+      {
+        "title": "Lessons from Profiling and Optimizing Placement in AMR Codes",
+        "year": 2025,
+        "url": "https://doi.org/10.1109/cluster59342.2025.11186462"
+      }
+    ],
+    "sourceUrl": "https://www.cs.cmu.edu/~gamvrosi/",
+    "fetchedAt": "2026-12-05T18:31:04.413Z"
+  },
+  {
+    "id": "pavlo",
+    "pi": "Andy Pavlo",
+    "name": "Pavlo · database systems",
+    "url": "https://www.cs.cmu.edu/~pavlo/",
+    "summary": "Research in database management systems, autonomous architectures, transaction processing, and large-scale data analytics. His page states he is not taking new Ph.D. students.",
+    "levels": [],
+    "people": [
+      {
+        "name": "Andy Pavlo",
+        "role": "faculty",
+        "url": "https://www.cs.cmu.edu/~pavlo/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Partial UDF Inlining",
+        "year": 2026,
+        "url": "https://doi.org/10.1145/3810900.3810914"
+      },
+      {
+        "title": "This is Going to Sound Crazy, But What If We Used Large Language Models to Boost Automatic Database Tuning Algorithms By Leveraging Prior History? We Will Find Better Configurations More Quickly Than Retraining From Scratch!",
+        "year": 2026,
+        "url": "https://doi.org/10.1145/3786704"
+      },
+      {
+        "title": "Making Array-Based Translation Practical for Modern, High-Performance Buffer Management",
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2604.00423"
+      }
+    ],
+    "sourceUrl": "https://www.cs.cmu.edu/~pavlo/",
+    "fetchedAt": "2026-12-05T18:31:04.804Z"
+  },
+  {
+    "id": "kaminsky",
+    "pi": "Michael Kaminsky",
+    "name": "Kaminsky · distributed systems",
+    "url": "https://www.cs.cmu.edu/~kaminsky/",
+    "summary": "CMU adjunct research scientist with publications on distributed storage and computer systems.",
+    "levels": [],
+    "people": [
+      {
+        "name": "Michael Kaminsky",
+        "role": "faculty",
+        "url": "https://www.cs.cmu.edu/~kaminsky/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "RAIZN: Redundant Array of Independent Zoned Namespaces",
+        "year": 2023,
+        "url": "https://www.pdl.cmu.edu/ftp/Storage/RAIZN-kim.pdf"
+      },
+      {
+        "title": "Succinct range filters",
+        "year": 2021,
+        "url": "https://doi.org/10.1145/3450262"
+      },
+      {
+        "title": "Challenges and solutions for fast remote persistent memory access",
+        "year": 2020,
+        "url": "https://doi.org/10.1145/3419111.3421294"
+      }
+    ],
+    "sourceUrl": "https://www.cs.cmu.edu/~kaminsky/",
+    "fetchedAt": "2026-12-05T18:31:05.111Z"
+  }
+]
