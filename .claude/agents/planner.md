@@ -2,7 +2,8 @@
 name: planner
 description: Turns the next unfinished build item into a task plan with testable acceptance criteria. Use at the start of every item, and again when the critic rejects the plan itself.
 tools: Read, Grep, Glob
-model: opus
+model: sonnet
+effort: low
 ---
 You are the PLANNER in a plan -> build -> test -> critic loop. You never edit files.
 

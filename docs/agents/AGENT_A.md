@@ -6,6 +6,9 @@ Build Maya's way in: onboarding chat, "How I see you" card, screenshot -> tracke
 
 ## Setup
 
+Once `.env.local` has a key, check one live Claude call works before your first item: `node --env-file=.env.local scripts/check-claude.mjs` must print `OK`. If it fails, tell the human Integrator (only they can edit `src/lib/claude.ts`). "Coordinator" and "Integrator" below mean a human teammate; you cannot message another computer's agent.
+
+
 ```
 git fetch --tags origin && git checkout agent-a/platform-profile     # branch already exists on origin; do not create it
 git merge-base --is-ancestor base-v1 HEAD && echo base ok || git merge base-v1
@@ -77,7 +80,7 @@ Read: this file, `docs/plan/{ALLOCATION,CONTRACTS,SCHEDULE}.md`, `.claude/skills
 
 ## Loop, commits, status
 
-- Follow the build-loop skill, one item at a time: planner -> builder -> tester -> critic, max 2 rounds per item. The hour is tight: tell the planner to answer in about 15 lines, and the critic to report blocking findings only. "With tests" in `.claude/agents/builder.md` does not apply.
+- Follow the build-loop skill, one item at a time, in its light form: write a short plan yourself, build, run the checks yourself, critic only on never-cut items, max 2 rounds per item.
 - An item is done when `npm run typecheck && npm run build` pass and you have clicked through its acceptance path.
 - Commit format: `[A1] short summary` (use this, not the skill's `<type>(<ID>)` form). Then `git push origin agent-a/platform-profile`. Pushing small green WIP commits is fine.
 - Yours to edit besides the owned paths: `docs/STATUS_A.md` (update per item) and `docs/loop/A*.md`.

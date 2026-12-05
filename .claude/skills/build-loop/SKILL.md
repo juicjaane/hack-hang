@@ -14,6 +14,11 @@ You are the orchestrator for ONE branch. Your branch prompt is docs/agents/AGENT
 3. Take the first item in your list that is not ACCEPTED or BLOCKED. Strictly one item at a time, in order.
 
 ## Loop for one item
+Keep it light, the hour is short:
+- Your branch prompt already lists each item's tasks, so write the ~10-line plan yourself. Call `planner` only after a REJECT-PLAN or when stuck.
+- Run typecheck, build and the acceptance click-through yourself. Call `tester` only when a failure is unclear.
+- Run `critic` on never-cut items only; other items are accepted when the checks pass.
+
 Record the starting commit. Keep notes in docs/loop/<ID>.md.
 1. PLAN: run the `planner` subagent with the item ID. Save its plan in the notes.
 2. BUILD: run the `builder` subagent with the plan (and, on later rounds, every finding).

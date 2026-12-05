@@ -20,17 +20,25 @@ export async function callClaude<T>(a: {
       ...(a.tools ? { tools: a.tools, tool_choice: { type: 'auto' as const } } : {}),
     };
     // Server-side refusal fallback is not offered for Haiku.
-    const message = a.model === 'haiku'
-      ? await client.messages.create(params)
-      : ((await client.beta.messages.create({
+    const plain = () => client.messages.create(params);
+    const withRefusalFallback = async () => {
+      try {
+        return (await client.beta.messages.create({
           ...(params as unknown as Anthropic.Beta.MessageCreateParamsNonStreaming),
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
-        })) as unknown as Anthropic.Message);
+        })) as unknown as Anthropic.Message;
+      } catch (err) {
+        if (!(err instanceof Anthropic.BadRequestError)) throw err;
+        console.error('Beta request rejected, retrying without refusal fallback:', err.message);
+        return plain();
+      }
+    };
+    const message = a.model === 'haiku' ? await plain() : await withRefusalFallback();
     if (message.stop_reason === 'refusal') throw new Error('refusal');
     return { value: a.parse(message), live: true };
   } catch (err) {
-    console.error('Claude call failed, using fallback:', err instanceof Anthropic.APIError ? err.status : (err as Error).name);
+    console.error('Claude call failed, using fallback:', (err as Error).message);
     return { value: a.fallback(), live: false };
   }
 }
