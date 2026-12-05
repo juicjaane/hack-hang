@@ -29,6 +29,8 @@ fi
 step init railway init --name "$PROJECT"
 step add railway add --repo "$REPO"   # if this fails, give Railway's GitHub app access to the repo and rerun
 
+set_secret() { printf '%s' "$2" | railway variable set "$1" --stdin --skip-deploys >/dev/null && echo "set $1"; }
+
 # Password for the hosted site, generated here and kept only on this computer and in Railway.
 [ -f .railway-password ] || (umask 077; openssl rand -hex 12 > .railway-password)
 set_secret APP_PASSWORD "$(cat .railway-password)"
