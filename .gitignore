@@ -52,5 +52,5 @@ __pycache__/
 .venv/
 coverage/
 *.tsbuildinfo
-data/*.local.json
+/data/
 !.env.example
