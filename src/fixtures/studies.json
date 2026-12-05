@@ -1,0 +1,77 @@
+[
+  {
+    "id": "study_hcii_usability",
+    "title": "30-minute usability study: mobile prototype",
+    "researcher": "Graduate researcher, Human-Computer Interaction Institute",
+    "compensation": "$15 Amazon gift card",
+    "estMinutes": 30,
+    "mode": "in-person",
+    "location": "Newell-Simon Hall",
+    "eligibility": ["CMU student", "18+", "owns a smartphone"],
+    "availability": "Sign-ups open through the end of the semester",
+    "signupUrl": "https://cmu.sona-systems.com/",
+    "tags": ["HCI", "usability", "in-person", "one-time"]
+  },
+  {
+    "id": "study_psych_memory",
+    "title": "Memory and attention task (online)",
+    "researcher": "Department of Psychology",
+    "compensation": "1 research credit or $10 cash",
+    "estMinutes": 25,
+    "mode": "online",
+    "eligibility": ["CMU undergraduate", "normal or corrected vision"],
+    "availability": "Ongoing, new slots weekly",
+    "signupUrl": "https://cmu.sona-systems.com/",
+    "tags": ["psychology", "online", "course credit option"]
+  },
+  {
+    "id": "study_robotics_teleop",
+    "title": "Robot teleoperation study (Zoom + at-home kit)",
+    "researcher": "Robotics Institute, graduate lab",
+    "compensation": "$25 for a 1-hour session",
+    "estMinutes": 60,
+    "mode": "zoom",
+    "eligibility": ["any CMU student", "stable internet connection"],
+    "availability": "Weekday evenings, by appointment",
+    "signupUrl": "https://calendly.com/",
+    "tags": ["robotics", "remote", "one-time"]
+  },
+  {
+    "id": "study_survey_wellbeing",
+    "title": "Student wellbeing & scheduling habits survey",
+    "researcher": "Undergraduate research team (IRB-approved)",
+    "compensation": "Entry into a $100 raffle",
+    "estMinutes": 10,
+    "mode": "online",
+    "eligibility": ["any CMU student"],
+    "availability": "Open now",
+    "signupUrl": "https://www.qualtrics.com/",
+    "tags": ["survey", "quick", "raffle"]
+  },
+  {
+    "id": "study_eye_tracking",
+    "title": "Eye-tracking reading study",
+    "researcher": "Language Technologies Institute",
+    "compensation": "$20 cash",
+    "estMinutes": 40,
+    "mode": "in-person",
+    "location": "Gates-Hillman Center",
+    "eligibility": ["native or fluent English reader", "no vision correction issues with contacts preferred"],
+    "availability": "Limited slots, first-come",
+    "signupUrl": "https://cmu.sona-systems.com/",
+    "tags": ["linguistics", "in-person", "one-time"]
+  },
+  {
+    "id": "study_focus_group",
+    "title": "Focus group: campus app usage habits",
+    "researcher": "Information Systems program, class project",
+    "compensation": "Free food + $10 gift card",
+    "estMinutes": 45,
+    "mode": "in-person",
+    "location": "Tepper Quad",
+    "eligibility": ["any CMU student"],
+    "availability": "This Thursday, two sessions",
+    "signupUrl": "https://forms.google.com/",
+    "tags": ["focus group", "food provided", "one-time"]
+  }
+]
