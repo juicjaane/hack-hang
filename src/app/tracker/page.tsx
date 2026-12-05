@@ -1,8 +1,10 @@
-// Owner: A. Stub page.
+// Owner: A.
 import { redirect } from 'next/navigation';
 import { at } from '@/fixtures/maya';
 import { readStore } from '@/lib/store';
 import { upsertFromSource } from '@/seams/ingest';
+import { ScreenshotTracker } from './screenshot-tracker';
+
 export const dynamic = 'force-dynamic';
 
 async function simulate() {
@@ -15,12 +17,16 @@ async function simulate() {
 }
 
 export default function Page() {
-  const s = readStore();
+  const { applications } = readStore();
   return (
     <section>
-      <h1 className="text-2xl font-semibold">Tracker</h1>
-      <ul className="mt-4 list-disc pl-5">{s.applications.map((a) => <li key={a.id}>{a.company}: {a.stage}</li>)}</ul>
-      <form action={simulate}><button className="mt-4 rounded border px-3 py-1">Simulate OA</button></form>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Tracker</h1>
+        <form action={simulate}>
+          <button className="rounded-md border px-3 py-1.5 text-sm">Simulate OA</button>
+        </form>
+      </div>
+      <ScreenshotTracker initialApplications={applications} />
     </section>
   );
 }
