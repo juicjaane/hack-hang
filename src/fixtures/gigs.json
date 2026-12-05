@@ -1,0 +1,57 @@
+[
+  {
+    "id": "gig_labelbox_cv",
+    "title": "Image-labeling sprint",
+    "org": "LabelBox (research-grade annotation)",
+    "payRate": "$18-22/hr",
+    "estMinutes": 45,
+    "domain": "research",
+    "tags": ["computer vision", "annotation", "no experience needed"],
+    "url": "https://labelbox.com/",
+    "note": "Short, flexible annotation tasks. Pays per batch or hourly depending on the project."
+  },
+  {
+    "id": "gig_prolific_study",
+    "title": "Paid research study: decision-making survey",
+    "org": "Prolific (academic participant pool)",
+    "payRate": "$12-15 for ~20 min",
+    "estMinutes": 20,
+    "domain": "research",
+    "tags": ["survey", "psychology", "one-time"],
+    "url": "https://www.prolific.com/",
+    "note": "Verified academic studies, often run by university labs. Pay is fixed up front."
+  },
+  {
+    "id": "gig_cmu_data_annotation",
+    "title": "CMU lab data-annotation contractor (paid)",
+    "org": "SCS research labs (varies by semester)",
+    "payRate": "$15-20/hr",
+    "estMinutes": 60,
+    "domain": "research",
+    "tags": ["paid RA work", "flexible hours", "on campus"],
+    "url": "https://www.cs.cmu.edu/jobs",
+    "note": "Posted directly by CMU labs needing short annotation or data-cleaning help. Check for current postings each semester."
+  },
+  {
+    "id": "gig_usertesting",
+    "title": "Usability test: 20-minute product walkthrough",
+    "org": "UserTesting",
+    "payRate": "~$10 for 20 min",
+    "estMinutes": 20,
+    "domain": "social",
+    "tags": ["UX feedback", "one-time", "remote"],
+    "url": "https://www.usertesting.com/",
+    "note": "Record yourself using an app and giving feedback. No special skills needed."
+  },
+  {
+    "id": "gig_tutoring",
+    "title": "Peer tutoring (paid, same-department)",
+    "org": "CMU peer tutoring network",
+    "payRate": "$20-25/hr",
+    "estMinutes": 60,
+    "domain": "academics",
+    "tags": ["tutoring", "flexible", "on campus"],
+    "url": "https://www.cmu.edu/acadevres/tutoring/",
+    "note": "Tutor a course you've already taken, on your own schedule."
+  }
+]
