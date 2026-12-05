@@ -54,9 +54,18 @@ export function validate(changes: Change[], events: Event[], tasks: Task[]): Set
   return bad;
 }
 
+/** Onboarding may save times such as "9pm"; anything that is not HH:MM falls back to the demo defaults. */
+function safeTimes(p: Profile): Profile {
+  const t = (v: string | undefined, d: string) => (/^([01]?\d|2[0-3]):[0-5]\d$/.test(v ?? '') ? (v as string) : d);
+  let start = t(p.deepWork?.start, '21:00'), end = t(p.deepWork?.end, '23:00');
+  if (end <= start) [start, end] = ['21:00', '23:00'];
+  return { ...p, wake: t(p.wake, '10:00'), sleep: t(p.sleep, '02:00'), deepWork: { place: p.deepWork?.place || 'Gates', start, end } };
+}
+
 /** Apply rules for new tasks. Returns ordered changes (adds, course, gym, cook, social, other). */
-export function rulesDraft(newTasks: Task[], events: Event[], allTasks: Task[], profile: Profile):
+export function rulesDraft(newTasks: Task[], events: Event[], allTasks: Task[], rawProfile: Profile):
   { changes: Change[]; explanation: string } {
+  const profile = safeTimes(rawProfile);
   const cur = new Map(events.map((e) => [e.id, slotOf(e)] as const));
   const fixed = events.filter((e) => e.flexibility === 'fixed').map(slotOf);
   const placed: { task: Task; slot: Slot; place?: string; displaced?: Event }[] = [];
