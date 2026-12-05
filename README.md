@@ -32,3 +32,12 @@ The `agent-*` branches and `docs/agents/` are the history of the first build.
 2. OAuth consent screen: External, Testing; add each demo account as a test user; add the `calendar.readonly` scope.
 3. Credentials: OAuth client ID, Web application, redirect URI `http://localhost:3000/api/auth/callback/google`.
 4. Put the ID, secret and `AUTH_SECRET` (`openssl rand -base64 32`) in `.env.local`.
+
+## Deploy on Railway
+1. railway.com: New Project, "Deploy from GitHub repo", pick this repo, branch `main`.
+2. Service, Variables: `APP_PASSWORD` (required; any username works at the prompt). Optional: `ANTHROPIC_API_KEY`.
+3. Add a Volume mounted at `/app/data` so data survives redeploys.
+4. Settings, Networking: Generate Domain.
+
+Every push to `main` then redeploys. For Google sign-in also set `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and add
+`https://<your-domain>/api/auth/callback/google` as a redirect URI. It is still a single shared demo account.
