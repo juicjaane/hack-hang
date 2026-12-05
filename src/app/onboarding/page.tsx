@@ -1,7 +1,15 @@
-// Owner: A. Stub page.
-import { readStore } from '@/lib/store';
+// Owner: A. Onboarding: four questions, one at a time, each answer saved as a profile fact.
+import { QUESTIONS } from '@/modules/a/onboarding';
+import { Chat } from './Chat';
+
 export const dynamic = 'force-dynamic';
+
 export default function Page() {
-  const s = readStore();
-  return (<section><h1 className="text-2xl font-semibold">Onboarding</h1><ul className="mt-4 list-disc pl-5">{s.facts.map((f) => <li key={f.key}>{f.label}</li>)}</ul></section>);
+  return (
+    <section className="mx-auto max-w-2xl">
+      <h1 className="text-2xl font-semibold">Let&apos;s get to know you</h1>
+      <p className="mt-1 text-sm text-gray-500">Four quick questions. I&apos;ll use your answers to plan a week that fits how you actually live.</p>
+      <Chat first={QUESTIONS[0]} total={QUESTIONS.length} />
+    </section>
+  );
 }
